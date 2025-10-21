@@ -1,0 +1,2287 @@
+<html lang="zh-CN"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>反走私知识小卫士 - 互动问答游戏</title>
+  <!-- Tailwind CSS v3 -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Font Awesome -->
+  <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js"></script>
+  <!-- 统一的 Tailwind 配置 -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#1a56db',
+            secondary: '#e02424',
+            accent: '#0694a2',
+            neutral: '#64748b',
+            'neutral-light': '#f1f5f9',
+            'neutral-dark': '#334155',
+            success: '#0e9f6e',
+            warning: '#ff5a1f',
+            info: '#3f83f8',
+            light: '#f9fafb',
+            dark: '#111827',
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          animation: {
+            'bounce-slow': 'bounce 2s infinite',
+            'pulse-slow': 'pulse 3s infinite',
+            'fade-in': 'fadeIn 0.5s ease-in-out',
+            'slide-in': 'slideIn 0.5s ease-in-out',
+            'scale-in': 'scaleIn 0.3s ease-in-out',
+            'shake': 'shake 0.5s ease-in-out',
+          },
+          keyframes: {
+            fadeIn: {
+              '0%': { opacity: '0' },
+              '100%': { opacity: '1' },
+            },
+            slideIn: {
+              '0%': { transform: 'translateY(20px)', opacity: '0' },
+              '100%': { transform: 'translateY(0)', opacity: '1' },
+            },
+            scaleIn: {
+              '0%': { transform: 'scale(0.95)', opacity: '0' },
+              '100%': { transform: 'scale(1)', opacity: '1' },
+            },
+            shake: {
+              '0%, 100%': { transform: 'translateX(0)' },
+              '25%': { transform: 'translateX(-5px)' },
+              '75%': { transform: 'translateX(5px)' },
+            },
+          },
+          boxShadow: {
+            'glass': '0 8px 32px 0 rgba(31, 38, 135, 0.37)',
+          },
+          backdropBlur: {
+            'glass': '4px',
+          },
+        }
+      }
+    }
+  </script>
+  <style type="text/tailwindcss">
+    @layer utilities {
+      .text-shadow {
+        text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      }
+      .text-shadow-lg {
+        text-shadow: 0 4px 8px rgba(0,0,0,0.12), 0 2px 4px rgba(0,0,0,0.08);
+      }
+      .bg-gradient-primary {
+        background: linear-gradient(135deg, #1a56db 0%, #0694a2 100%);
+      }
+      .bg-gradient-secondary {
+        background: linear-gradient(135deg, #e02424 0%, #ff5a1f 100%);
+      }
+      .bg-glass {
+        @apply bg-white bg-opacity-20 backdrop-blur-glass;
+      }
+      .border-glass {
+        @apply border border-white border-opacity-30;
+      }
+      .btn-primary {
+        @apply px-6 py-3 bg-primary hover:bg-primary/90 text-white font-bold rounded-lg shadow-lg transition-all duration-300 transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-opacity-50;
+      }
+      .btn-secondary {
+        @apply px-6 py-3 bg-secondary hover:bg-secondary/90 text-white font-bold rounded-lg shadow-lg transition-all duration-300 transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-secondary focus:ring-opacity-50;
+      }
+      .btn-outline {
+        @apply px-6 py-3 bg-transparent border-2 border-primary text-primary font-bold rounded-lg shadow-lg transition-all duration-300 hover:bg-primary hover:bg-opacity-10 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-opacity-50;
+      }
+      .card {
+        @apply bg-white rounded-xl shadow-xl overflow-hidden transition-all duration-300 hover:shadow-2xl;
+      }
+      .card-glass {
+        @apply bg-glass border-glass rounded-xl shadow-glass overflow-hidden backdrop-blur-glass;
+      }
+      .progress-bar {
+        @apply h-2 rounded-full bg-neutral-light overflow-hidden;
+      }
+      .progress-value {
+        @apply h-full bg-primary transition-all duration-300 ease-out;
+      }
+      .option-btn {
+        @apply w-full px-4 py-3 mb-3 bg-white border-2 border-neutral rounded-lg text-left font-medium transition-all duration-300 hover:border-primary hover:bg-primary/5 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-opacity-50;
+      }
+      .option-btn.correct {
+        @apply border-success bg-success/10;
+      }
+      .option-btn.incorrect {
+        @apply border-secondary bg-secondary/10;
+      }
+      .option-btn.selected {
+        @apply border-primary bg-primary/10;
+      }
+      .badge {
+        @apply px-3 py-1 text-xs font-semibold rounded-full;
+      }
+      .badge-primary {
+        @apply bg-primary/20 text-primary;
+      }
+      .badge-secondary {
+        @apply bg-secondary/20 text-secondary;
+      }
+      .badge-success {
+        @apply bg-success/20 text-success;
+      }
+      .badge-warning {
+        @apply bg-warning/20 text-warning;
+      }
+      .rank-item {
+        @apply flex items-center justify-between p-3 mb-2 bg-white rounded-lg shadow-sm transition-all duration-300 hover:shadow-md;
+      }
+      .rank-item.top-3 {
+        @apply bg-gradient-primary text-white shadow-lg;
+      }
+      .rank-item.top-3 .text-neutral {
+        @apply text-white/80;
+      }
+      .rank-item.current-user {
+        @apply ring-2 ring-primary;
+      }
+      .animate-number {
+        @apply transition-all duration-500;
+      }
+    }
+  </style>
+</head>
+<body class="bg-gray-50 font-sans">
+  <!-- 游戏容器 -->
+  <div id="game-container" class="relative min-h-screen flex flex-col">
+    <!-- 背景图 -->
+    <div class="fixed inset-0 z-0">
+      <img src="https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/code_assistant/ebad9813d5924a69bba5f12533e34299~tplv-a9rns2rl98-image.image?rcl=2025102011205215B41917FD48FF4C6CB0&amp;rk3s=8e244e95&amp;rrcfp=2609e108&amp;x-expires=1761535256&amp;x-signature=Tl1HF45jFV1dgkIH%2BvbotxK%2BT6c%3D" alt="反走私背景" class="w-full h-full object-cover opacity-10">
+    </div>
+
+    <!-- 顶部导航栏 -->
+    <header class="relative z-10 bg-white shadow-md">
+      <div class="container mx-auto px-4 py-3 flex items-center justify-between">
+        <div class="flex items-center">
+          <img src="https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/code_assistant/b93d38b5e5684007af0fb65b38f94de7~tplv-a9rns2rl98-image.image?rcl=20251020111609505D7D5536A4B7F7ACC6&amp;rk3s=8e244e95&amp;rrcfp=2609e108&amp;x-expires=1761534973&amp;x-signature=OCE34X91bCzfRhhsfEu8cxZEjOA%3D" alt="中国海关标志" class="h-10 w-10 mr-3">
+          <h1 class="text-xl font-bold text-primary">反走私知识小卫士</h1>
+        </div>
+        <div class="flex items-center space-x-4">
+          <button id="sound-toggle" class="p-2 rounded-full hover:bg-gray-100">
+            <i class="fa fa-volume-up text-neutral"></i>
+          </button>
+          <button id="settings-btn" class="p-2 rounded-full hover:bg-gray-100">
+            <i class="fa fa-cog text-neutral"></i>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- 主内容区 -->
+    <main class="relative z-10 flex-grow container mx-auto px-4 py-6 flex flex-col items-center justify-center">
+      <!-- 欢迎界面 -->
+      <section id="welcome-screen" class="w-full max-w-md animate-fade-in">
+        <div class="card p-6 text-center">
+          <div class="mb-6">
+            <img src="https://p9-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/code_assistant/be76b6e52d4d45b7ac9317442baf15e6~tplv-a9rns2rl98-image.image?rcl=202510201116462BD0E4DC85DDD4B7EDF8&amp;rk3s=8e244e95&amp;rrcfp=2609e108&amp;x-expires=1761535010&amp;x-signature=mRehTur9VeequFTeEsfzqxaw0YE%3D" alt="海关徽章" class="h-24 w-24 mx-auto mb-4">
+            <h2 class="text-3xl font-bold text-primary mb-2">反走私知识小卫士</h2>
+            <p class="text-neutral">检验你的反走私知识，保护国家利益！</p>
+          </div>
+          
+          <div class="mb-6 text-left">
+            <h3 class="text-lg font-semibold mb-2">游戏规则</h3>
+            <ul class="space-y-2 text-sm text-neutral-dark">
+              <li class="flex items-start">
+                <i class="fa fa-check-circle text-success mt-1 mr-2"></i>
+                <span>每轮随机抽取10道题目，每题限时30秒</span>
+              </li>
+              <li class="flex items-start">
+                <i class="fa fa-check-circle text-success mt-1 mr-2"></i>
+                <span>答对加分，答错扣分</span>
+</span>
+              </li>
+              <li class="flex items-start">
+                <i class="fa fa-check-circle text-success mt-1 mr-2"></i>
+                <span>基础题10分/题，难度题20分/题</span>
+              </li>
+              <li class="flex items-start">
+                <i class="fa fa-check-circle text-success mt-1 mr-2"></i>
+                <span>连续答对3题触发"连击加成"（额外+5分）</span>
+              </li>
+            </ul>
+          </div>
+          
+          <button id="start-btn" class="btn-primary w-full">开始挑战</button>
+        </div>
+      </section>
+
+      <!-- 昵称输入界面 -->
+      <section id="nickname-screen" class="w-full max-w-md hidden animate-fade-in">
+        <div class="card p-6">
+          <h2 class="text-2xl font-bold text-primary mb-4 text-center">欢迎参与挑战！</h2>
+          
+          <div class="mb-6">
+            <label for="nickname" class="block text-sm font-medium text-neutral-dark mb-2">请输入你的昵称</label>
+            <input type="text" id="nickname" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent" placeholder="例如：小卫士001" maxlength="10">
+            <p class="mt-2 text-xs text-neutral">昵称将用于排行榜显示</p>
+          </div>
+          
+          <div class="flex space-x-3">
+            <button id="cancel-nickname" class="btn-outline flex-1">取消</button>
+            <button id="confirm-nickname" class="btn-primary flex-1">确认</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 答题界面 -->
+      <section id="quiz-screen" class="w-full max-w-md hidden animate-fade-in">
+        <div class="card">
+          <!-- 进度信息 -->
+          <div class="p-4 bg-gray-50 border-b">
+            <div class="flex justify-between items-center mb-2">
+              <span class="text-sm font-medium text-neutral-dark">题目 <span id="current-question">1</span>/10</span>
+              <span class="text-sm font-medium text-neutral-dark">得分: <span id="current-score">0</span></span>
+            </div>
+            <div class="flex justify-between items-center mb-2">
+              <span class="text-xs text-neutral" id="question-timer">30秒</span>
+              <span class="badge" id="question-level">基础题</span>
+            </div>
+            <div class="progress-bar">
+              <div class="progress-value" id="timer-progress" style="width: 100%;"></div>
+            </div>
+          </div>
+          
+          <!-- 题目内容 -->
+          <div class="p-6">
+            <h3 id="question-text" class="text-lg font-semibold mb-6 text-neutral-dark">题目加载中...</h3>
+            
+            <!-- 选项列表 -->
+            <div id="options-container" class="space-y-3 mb-6">
+              <!-- 选项将通过JS动态生成 -->
+            </div>
+            
+            <!-- 解析区域 (初始隐藏) -->
+            <div id="explanation-container" class="hidden mt-4 p-4 bg-gray-50 rounded-lg border border-gray-200">
+              <h4 class="text-sm font-semibold text-neutral-dark mb-2">解析</h4>
+              <p id="explanation-text" class="text-sm text-neutral-dark"></p>
+            </div>
+            
+            <!-- 下一题按钮 (初始隐藏) -->
+            <button id="next-question" class="btn-primary w-full hidden">
+              下一题
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 结果界面 -->
+      <section id="result-screen" class="w-full max-w-md hidden animate-fade-in">
+        <div class="card p-6">
+          <div class="text-center mb-6">
+            <div class="inline-flex items-center justify-center w-20 h-20 rounded-full bg-primary/10 mb-4">
+              <i class="fa fa-trophy text-3xl text-primary"></i>
+            </div>
+            <h2 class="text-2xl font-bold text-primary mb-2">挑战完成！</h2>
+            <p class="text-neutral mb-4">恭喜你完成了反走私知识挑战</p>
+            
+            <div class="flex justify-center items-center mb-4">
+              <div class="text-4xl font-bold text-primary mr-2" id="final-score">0</div>
+              <div class="text-sm text-neutral">分</div>
+            </div>
+            
+            <div class="flex justify-center items-center mb-6">
+              <div class="text-xl font-semibold text-neutral-dark mr-2" id="final-rank">--</div>
+              <div class="text-sm text-neutral">名</div>
+            </div>
+          </div>
+          
+          <!-- 成绩详情 -->
+          <div class="grid grid-cols-2 gap-4 mb-6">
+            <div class="card-glass p-4 text-center">
+              <div class="text-2xl font-bold text-primary" id="correct-count">0</div>
+              <div class="text-sm text-neutral">答对题数</div>
+            </div>
+            <div class="card-glass p-4 text-center">
+              <div class="text-2xl font-bold text-primary" id="accuracy">0%</div>
+              <div class="text-sm text-neutral">正确率</div>
+            </div>
+            <div class="card-glass p-4 text-center">
+              <div class="text-2xl font-bold text-primary" id="streak-count">0</div>
+              <div class="text-sm text-neutral">最高连击</div>
+            </div>
+            <div class="card-glass p-4 text-center">
+              <div class="text-2xl font-bold text-primary" id="beat-percentage">0%</div>
+              <div class="text-sm text-neutral">击败用户</div>
+            </div>
+          </div>
+          
+          <!-- 称号 -->
+          <div class="mb-6 p-4 bg-gradient-primary text-white rounded-lg text-center">
+            <h3 class="text-lg font-semibold mb-1">你的称号</h3>
+            <p class="text-xl font-bold" id="user-title">反走私萌新</p>
+          </div>
+          
+          <!-- 按钮组 -->
+          <div class="flex flex-col space-y-3">
+            <button id="share-result" class="btn-secondary w-full">
+              <i class="fa fa-share-alt mr-2"></i> 分享成绩
+            </button>
+            <button id="view-ranking" class="btn-outline w-full">
+              <i class="fa fa-trophy mr-2"></i> 查看排行榜
+            </button>
+            <button id="play-again" class="btn-primary w-full">
+              <i class="fa fa-refresh mr-2"></i> 再来一局
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 排行榜界面 -->
+      <section id="ranking-screen" class="w-full max-w-md hidden animate-fade-in">
+        <div class="card">
+          <div class="p-4 bg-gray-50 border-b flex justify-between items-center">
+            <h2 class="text-lg font-semibold text-neutral-dark">排行榜</h2>
+            <button id="close-ranking" class="p-2 rounded-full hover:bg-gray-100">
+              <i class="fa fa-times text-neutral"></i>
+            </button>
+          </div>
+          
+          <!-- 排行榜标签页 -->
+          <div class="flex border-b">
+            <button class="ranking-tab flex-1 py-3 text-center font-medium text-primary border-b-2 border-primary" data-tab="total">
+              总积分榜
+            </button>
+            <button class="ranking-tab flex-1 py-3 text-center font-medium text-neutral" data-tab="today">
+              今日新秀榜
+            </button>
+          </div>
+          
+          <!-- 排行榜内容 -->
+          <div class="p-4">
+            <div id="total-ranking" class="ranking-content">
+              <!-- 排行榜内容将通过JS动态生成 -->
+            </div>
+            <div id="today-ranking" class="ranking-content hidden">
+              <!-- 排行榜内容将通过JS动态生成 -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 知识拓展区 -->
+      <section id="knowledge-screen" class="w-full max-w-md hidden animate-fade-in">
+        <div class="card">
+          <div class="p-4 bg-gray-50 border-b flex justify-between items-center">
+            <h2 class="text-lg font-semibold text-neutral-dark">反走私小课堂</h2>
+            <button id="close-knowledge" class="p-2 rounded-full hover:bg-gray-100">
+              <i class="fa fa-times text-neutral"></i>
+            </button>
+          </div>
+          
+          <div class="p-4 max-h-[60vh] overflow-y-auto">
+            <div class="space-y-6">
+              <!-- 知识卡片1 -->
+              <div class="card-glass p-4 rounded-lg">
+                <h3 class="text-lg font-semibold text-primary mb-2">常见走私行为</h3>
+                <ul class="space-y-2 text-sm text-neutral-dark">
+                  <li class="flex items-start">
+                    <i class="fa fa-circle text-xs text-primary mt-1.5 mr-2"></i>
+                    <span>未经批准从未设立海关的地点运输、携带国家禁止或限制进出境的货物</span>
+                  </li>
+                  <li class="flex items-start">
+                    <i class="fa fa-circle text-xs text-primary mt-1.5 mr-2"></i>
+                    <span>经过设立海关的地点，以藏匿、伪装、瞒报、伪报等方式逃避海关监管</span>
+                  </li>
+                  <li class="flex items-start">
+                    <i class="fa fa-circle text-xs text-primary mt-1.5 mr-2"></i>
+                    <span>使用伪造、变造的手册、单证、印章等方式逃避海关监管</span>
+                  </li>
+                  <li class="flex items-start">
+                    <i class="fa fa-circle text-xs text-primary mt-1.5 mr-2"></i>
+                    <span>明知是走私进口的货物，直接向走私人非法收购</span>
+                  </li>
+                </ul>
+              </div>
+              
+              <!-- 知识卡片2 -->
+              <div class="card-glass p-4 rounded-lg">
+                <h3 class="text-lg font-semibold text-primary mb-2">走私的危害</h3>
+                <ul class="space-y-2 text-sm text-neutral-dark">
+                  <li class="flex items-start">
+                    <i class="fa fa-circle text-xs text-primary mt-1.5 mr-2"></i>
+                    <span>减少国家财政收入，影响国家经济安全</span>
+                  </li>
+                  <li class="flex items-start">
+                    <i class="fa fa-circle text-xs text-primary mt-1.5 mr-2"></i>
+                    <span>破坏市场公平竞争，损害合法企业利益</span>
+                  </li>
+                  <li class="flex items-start">
+                    <i class="fa fa-circle text-xs text-primary mt-1.5 mr-2"></i>
+                    <span>危害人民群众生命健康，如走私疫区冻品、药品等</span>
+                  </li>
+                  <li class="flex items-start">
+                    <i class="fa fa-circle text-xs text-primary mt-1.5 mr-2"></i>
+                    <span>破坏生态环境，如走私濒危物种、固体废物等</span>
+                  </li>
+                </ul>
+              </div>
+              
+              <!-- 知识卡片3 -->
+              <div class="card-glass p-4 rounded-lg">
+                <h3 class="text-lg font-semibold text-primary mb-2">法律后果</h3>
+                <ul class="space-y-2 text-sm text-neutral-dark">
+                  <li class="flex items-start">
+                    <i class="fa fa-circle text-xs text-primary mt-1.5 mr-2"></i>
+                    <span>走私国家禁止进出口的货物，没收走私货物及违法所得，可并处100万元以下罚款</span>
+                  </li>
+                  <li class="flex items-start">
+                    <i class="fa fa-circle text-xs text-primary mt-1.5 mr-2"></i>
+                    <span>走私普通货物价值超5万元即构成犯罪，最高可判处无期徒刑</span>
+                  </li>
+                  <li class="flex items-start">
+                    <i class="fa fa-circle text-xs text-primary mt-1.5 mr-2"></i>
+                    <span>专门用于走私的运输工具，2年内3次以上用于走私的运输工具应当予以没收</span>
+                  </li>
+                  <li class="flex items-start">
+                    <i class="fa fa-circle text-xs text-primary mt-1.5 mr-2"></i>
+                    <span>与走私人通谋提供贷款、资金、账号等，以走私的共同当事人论处</span>
+                  </li>
+                </ul>
+              </div>
+              
+              <!-- 知识卡片4 -->
+              <div class="card-glass p-4 rounded-lg">
+                <h3 class="text-lg font-semibold text-primary mb-2">举报途径</h3>
+                <ul class="space-y-2 text-sm text-neutral-dark">
+                  <li class="flex items-start">
+                    <i class="fa fa-circle text-xs text-primary mt-1.5 mr-2"></i>
+                    <span>全国海关缉私举报电话：12360</span>
+                  </li>
+                  <li class="flex items-start">
+                    <i class="fa fa-circle text-xs text-primary mt-1.5 mr-2"></i>
+                    <span>海关总署缉私局举报邮箱：12360@customs.gov.cn</span>
+                  </li>
+                  <li class="flex items-start">
+                    <i class="fa fa-circle text-xs text-primary mt-1.5 mr-2"></i>
+                    <span>通过"中国海关"官方网站或APP进行在线举报</span>
+                  </li>
+                  <li class="flex items-start">
+                    <i class="fa fa-circle text-xs text-primary mt-1.5 mr-2"></i>
+                    <span>直接到各地海关缉私部门进行现场举报</span>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 设置界面 -->
+      <section id="settings-screen" class="w-full max-w-md hidden animate-fade-in">
+        <div class="card">
+          <div class="p-4 bg-gray-50 border-b flex justify-between items-center">
+            <h2 class="text-lg font-semibold text-neutral-dark">设置</h2>
+            <button id="close-settings" class="p-2 rounded-full hover:bg-gray-100">
+              <i class="fa fa-times text-neutral"></i>
+            </button>
+          </div>
+          
+          <div class="p-6 space-y-6">
+            <!-- 音效设置 -->
+            <div class="flex justify-between items-center">
+              <span class="text-neutral-dark">音效</span>
+              <label class="relative inline-flex items-center cursor-pointer">
+                <input type="checkbox" id="sound-effect-toggle" class="sr-only peer">
+                <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-primary rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
+              </label>
+            </div>
+            
+            <!-- 背景音乐设置 -->
+            <div class="flex justify-between items-center">
+              <span class="text-neutral-dark">背景音乐</span>
+              <label class="relative inline-flex items-center cursor-pointer">
+                <input type="checkbox" id="music-toggle" class="sr-only peer">
+                <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-primary rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
+              </label>
+            </div>
+            
+            <!-- 答题历史 -->
+            <button id="view-history" class="w-full flex justify-between items-center p-3 border border-gray-200 rounded-lg hover:bg-gray-50">
+              <span class="text-neutral-dark">答题历史记录</span>
+              <i class="fa fa-history text-neutral"></i>
+            </button>
+            
+            <!-- 清除数据 -->
+            <button id="clear-data" class="w-full flex justify-between items-center p-3 border border-gray-200 rounded-lg hover:bg-gray-50 text-secondary">
+              <span>清除本地数据</span>
+              <i class="fa fa-trash text-secondary"></i>
+            </button>
+            
+            <!-- 关于 -->
+            <button id="view-about" class="w-full flex justify-between items-center p-3 border border-gray-200 rounded-lg hover:bg-gray-50">
+              <span class="text-neutral-dark">关于本游戏</span>
+              <i class="fa fa-info-circle text-neutral"></i>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 分享弹窗 -->
+      <div id="share-modal" class="fixed inset-0 z-50 hidden">
+        <div class="absolute inset-0 bg-black bg-opacity-50 backdrop-blur-sm"></div>
+        <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-full max-w-md p-6">
+          <div class="card p-6 text-center">
+            <h3 class="text-xl font-bold text-primary mb-4">分享你的成绩</h3>
+            
+            <div class="mb-6 p-4 bg-gray-50 rounded-lg">
+              <p class="text-neutral-dark mb-2">我在反走私知识挑战中获得了</p>
+              <p class="text-3xl font-bold text-primary" id="share-score">0</p>
+              <p class="text-neutral-dark mt-2">快来应战吧！</p>
+            </div>
+            
+            <div class="grid grid-cols-4 gap-4 mb-6">
+              <button class="flex flex-col items-center justify-center p-3 rounded-lg hover:bg-gray-50">
+                <i class="fa fa-weixin text-2xl text-green-500 mb-2"></i>
+                <span class="text-xs text-neutral-dark">微信</span>
+              </button>
+              <button class="flex flex-col items-center justify-center p-3 rounded-lg hover:bg-gray-50">
+                <i class="fa fa-weibo text-2xl text-red-500 mb-2"></i>
+                <span class="text-xs text-neutral-dark">微博</span>
+              </button>
+              <button class="flex flex-col items-center justify-center p-3 rounded-lg hover:bg-gray-50">
+                <i class="fa fa-qq text-2xl text-blue-500 mb-2"></i>
+                <span class="text-xs text-neutral-dark">QQ</span>
+              </button>
+              <button class="flex flex-col items-center justify-center p-3 rounded-lg hover:bg-gray-50">
+                <i class="fa fa-link text-2xl text-neutral mb-2"></i>
+                <span class="text-xs text-neutral-dark">复制链接</span>
+              </button>
+            </div>
+            
+            <button id="close-share" class="btn-outline w-full">
+              关闭
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 历史记录弹窗 -->
+      <div id="history-modal" class="fixed inset-0 z-50 hidden">
+        <div class="absolute inset-0 bg-black bg-opacity-50 backdrop-blur-sm"></div>
+        <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-full max-w-md p-6">
+          <div class="card p-6">
+            <div class="flex justify-between items-center mb-4">
+              <h3 class="text-xl font-bold text-primary">答题历史记录</h3>
+              <button id="close-history" class="p-2 rounded-full hover:bg-gray-100">
+                <i class="fa fa-times text-neutral"></i>
+              </button>
+            </div>
+            
+            <div class="max-h-[50vh] overflow-y-auto mb-4">
+              <div id="history-list" class="space-y-3">
+                <!-- 历史记录将通过JS动态生成 -->
+                <div class="text-center text-neutral py-8">
+                  暂无历史记录
+                </div>
+              </div>
+            </div>
+            
+            <button id="export-history" class="btn-outline w-full">
+              导出记录
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 关于弹窗 -->
+      <div id="about-modal" class="fixed inset-0 z-50 hidden">
+        <div class="absolute inset-0 bg-black bg-opacity-50 backdrop-blur-sm"></div>
+        <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-full max-w-md p-6">
+          <div class="card p-6">
+            <div class="flex justify-between items-center mb-4">
+              <h3 class="text-xl font-bold text-primary">关于本游戏</h3>
+              <button id="close-about" class="p-2 rounded-full hover:bg-gray-100">
+                <i class="fa fa-times text-neutral"></i>
+              </button>
+            </div>
+            
+            <div class="max-h-[50vh] overflow-y-auto mb-4 text-sm text-neutral-dark space-y-4">
+              <p>《反走私知识小卫士》是一款兼具教育性与趣味性的H5小游戏，旨在通过互动答题形式普及反走私法律法规、常见走私行为及危害等知识。</p>
+              
+              <p>游戏特点：</p>
+              <ul class="list-disc pl-5 space-y-1">
+                <li>50+道反走私相关题目，涵盖法律法规、走私行为类型、法律后果等</li>
+                <li>实时积分排行系统，激发学习积极性</li>
+                <li>详细的解析说明，帮助理解知识点</li>
+                <li>知识拓展区，提供更多反走私相关知识</li>
+              </ul>
+              
+              <p>本游戏仅供教育目的使用，题目内容仅供参考，具体法律问题请咨询专业人士。</p>
+              
+              <p class="text-center text-neutral mt-4">© 2025 反走私知识小卫士 版权所有</p>
+            </div>
+            
+            <button id="view-knowledge" class="btn-primary w-full">
+              进入反走私小课堂
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 清除数据确认弹窗 -->
+      <div id="clear-data-modal" class="fixed inset-0 z-50 hidden">
+        <div class="absolute inset-0 bg-black bg-opacity-50 backdrop-blur-sm"></div>
+        <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-full max-w-md p-6">
+          <div class="card p-6 text-center">
+            <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-secondary/10 mb-4">
+              <i class="fa fa-exclamation-triangle text-2xl text-secondary"></i>
+            </div>
+            
+            <h3 class="text-xl font-bold text-neutral-dark mb-2">确认清除数据？</h3>
+            <p class="text-neutral mb-6">此操作将清除所有本地数据，包括答题历史、排行榜记录等，且无法恢复。</p>
+            
+            <div class="flex space-x-3">
+              <button id="cancel-clear-data" class="btn-outline flex-1">取消</button>
+              <button id="confirm-clear-data" class="btn-secondary flex-1">确认清除</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- 底部导航 -->
+    <footer class="relative z-10 bg-white shadow-inner">
+      <div class="container mx-auto px-4 py-3">
+        <div class="flex justify-around">
+          <button id="home-btn" class="flex flex-col items-center justify-center p-2 text-primary">
+            <i class="fa fa-home text-lg"></i>
+            <span class="text-xs mt-1">首页</span>
+          </button>
+          <button id="knowledge-btn" class="flex flex-col items-center justify-center p-2 text-neutral">
+            <i class="fa fa-book text-lg"></i>
+            <span class="text-xs mt-1">知识</span>
+          </button>
+          <button id="ranking-btn" class="flex flex-col items-center justify-center p-2 text-neutral">
+            <i class="fa fa-trophy text-lg"></i>
+            <span class="text-xs mt-1">排行</span>
+          </button>
+          <button id="profile-btn" class="flex flex-col items-center justify-center p-2 text-neutral">
+            <i class="fa fa-user text-lg"></i>
+            <span class="text-xs mt-1">我的</span>
+          </button>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- 游戏脚本 -->
+  <script>
+    // 题库数据
+    const questionBank = [
+      {
+        id: 1,
+        text: "根据《中华人民共和国海关法行政处罚实施条例》，下列哪项不属于走私行为？",
+        options: [
+          "未经国务院或者国务院授权的机关批准，从未设立海关的地点运输国家禁止进出境的货物",
+          "经过设立海关的地点，以藏匿、伪装方式逃避海关监管",
+          "正常申报并缴纳税款后，在境内销售合法进口的货物",
+          "使用伪造、变造的手册、单证、印章等方式逃避海关监管"
+        ],
+        correctAnswer: 2,
+        explanation: "根据《中华人民共和国海关法行政处罚实施条例》第七条，正常申报并缴纳税款后在境内销售合法进口货物的行为不属于走私行为。其他选项均属于走私行为的定义范畴。",
+        level: "basic",
+        category: "法律法规"
+      },
+      {
+        id: 2,
+        text: "走私普通货物、物品，偷逃应缴税额多少元以上即构成犯罪？",
+        options: [
+          "1万元",
+          "3万元",
+          "5万元",
+          "10万元"
+        ],
+        correctAnswer: 2,
+        explanation: "根据相关法律规定，走私普通货物、物品，偷逃应缴税额5万元以上即构成犯罪。这一标准体现了我国对走私行为的严厉打击态度。",
+        level: "basic",
+        category: "法律后果"
+      },
+      {
+        id: 3,
+        text: "下列哪种行为按走私行为论处？",
+        options: [
+          "不知道是走私进口的货物而购买的",
+          "明知是走私进口的货物，直接向走私人非法收购的",
+          "在合法商店购买的进口商品",
+          "通过正规海淘平台购买的商品"
+        ],
+        correctAnswer: 1,
+        explanation: "根据《中华人民共和国海关法行政处罚实施条例》第八条，明知是走私进口的货物，直接向走私人非法收购的行为按走私行为论处。这一规定旨在打击走私链条中的收购环节。",
+        level: "basic",
+        category: "走私行为"
+      },
+      {
+        id: 4,
+        text: "走私国家禁止进出口的货物，可能面临的处罚不包括：",
+        options: [
+          "没收走私货物及违法所得",
+          "处100万元以下罚款",
+          "吊销营业执照",
+          "追究刑事责任"
+        ],
+        correctAnswer: 2,
+        explanation: "根据相关法律规定，走私国家禁止进出口的货物，将面临没收走私货物及违法所得、罚款甚至追究刑事责任，但吊销营业执照并非直接处罚。吊销营业执照通常是针对企业违法行为的行政处罚。",
+        level: "intermediate",
+        category: "法律后果"
+      },
+      {
+        id: 5,
+        text: "关于反走私举报，下列说法正确的是：",
+        options: [
+          "举报走私行为没有奖励",
+          "全国海关缉私举报电话是12315",
+          "举报内容会被严格保密",
+          "只有海关工作人员才能举报走私行为"
+        ],
+        correctAnswer: 2,
+        explanation: "我国鼓励公众参与反走私工作，设立了专门的举报渠道。全国海关缉私举报电话是12360，而非12315（12315是消费者投诉举报电话）。举报人的信息会被严格保密，并可能获得奖励。",
+        level: "basic",
+        category: "举报途径"
+      },
+      {
+        id: 6,
+        text: "走私行为对国家的危害包括：",
+        options: [
+          "增加国家财政收入",
+          "保护国内市场公平竞争",
+          "减少国家财政收入，破坏市场公平",
+          "促进国际贸易发展"
+        ],
+        correctAnswer: 2,
+        explanation: "走私行为通过逃避海关监管、偷逃应纳税款，直接导致国家财政收入减少。同时，走私货物往往以低于正常市场价格销售，严重破坏了国内市场的公平竞争环境，损害了合法企业的利益。",
+        level: "basic",
+        category: "走私危害"
+      },
+      {
+        id: 7,
+        text: "根据《反走私工作条例》，下列哪项不属于地方人民政府的反走私职责？",
+        options: [
+          "组织开展反走私宣传教育",
+          "建设反走私基础设施",
+          "直接查处走私案件",
+          "建立反走私应急处理机制"
+        ],
+        correctAnswer: 2,
+        explanation: "根据《反走私工作条例》，地方人民政府负责组织开展反走私宣传教育、建设反走私基础设施、建立反走私应急处理机制等工作。直接查处走私案件是海关、公安等执法机关的职责。",
+        level: "intermediate",
+        category: "法律法规"
+      },
+      {
+        id: 8,
+        text: "关于走私运输工具的处理，下列说法正确的是：",
+        options: [
+          "专门用于走私的运输工具应当予以没收",
+          "运输工具无论是否专门用于走私，都不会被没收",
+          "只有船舶可以被没收，车辆不会被没收",
+          "运输工具所有人不知情的，应当返还"
+        ],
+        correctAnswer: 0,
+        explanation: "根据相关法律规定，专门用于走私的运输工具或者用于掩护走私的货物、物品，2年内3次以上用于走私的运输工具或者用于掩护走私的货物、物品，应当予以没收。这一规定旨在剥夺走私分子的作案工具。",
+        level: "intermediate",
+        category: "法律后果"
+      },
+      {
+        id: 9,
+        text: "下列哪种物品不属于国家禁止进出口的货物？",
+        options: [
+          "来自疫区的动物产品",
+          "伪造的货币",
+          "黄金及其制品",
+          "危害国家安全的物品"
+        ],
+        correctAnswer: 2,
+        explanation: "黄金及其制品属于国家限制进出口的货物，而非禁止进出口的货物。根据相关规定，进出口黄金及其制品需要办理《黄金及其制品进出口准许证》。其他选项均属于国家禁止进出口的货物。",
+        level: "intermediate",
+        category: "走私物品"
+      },
+      {
+        id: 10,
+        text: "关于走私冻品，下列说法错误的是：",
+        options: [
+          "走私冻品可能携带疫病，危害公众健康",
+          "非设关地走私进口未取得国家检验检疫准入证书的冻品，应认定为国家禁止进口的货物",
+          "走私冻品不会对国内市场造成影响",
+          "走私冻品往往缺乏必要的冷链运输条件，易腐烂变质"
+        ],
+        correctAnswer: 2,
+        explanation: "走私冻品不仅可能携带疫病，危害公众健康，还会严重扰乱国内市场秩序，对合法经营的企业造成不公平竞争。因此，我国对走私冻品行为一直保持严厉打击态势。",
+        level: "basic",
+        category: "走私危害"
+      },
+      {
+        id: 11,
+        text: "与走私人通谋，为走私人提供贷款、资金、账号、发票、证明、海关单证等，应当：",
+        options: [
+          "不承担任何责任",
+          "以走私的共同当事人论处",
+          "仅受到行政处罚",
+          "仅没收违法所得"
+        ],
+        correctAnswer: 1,
+        explanation: "根据《中华人民共和国海关法行政处罚实施条例》第十条，与走私人通谋为走私人提供贷款、资金、账号、发票、证明、海关单证的，与走私人通谋为走私人提供走私货物、物品的提取、发运、运输、保管、邮寄或者其他方便的，以走私的共同当事人论处，没收违法所得，并依照相关规定予以处罚。",
+        level: "intermediate",
+        category: "法律后果"
+      },
+      {
+        id: 12,
+        text: "下列哪项不属于海关在反走私工作中的职责？",
+        options: [
+          "组织、协调、管理查缉走私工作",
+          "依据海关法履行查缉走私职责",
+          "负责查缉边境沿海地区走私活动",
+          "对走私案件进行调查处理"
+        ],
+        correctAnswer: 2,
+        explanation: "根据《反走私工作条例》，海关负责组织、协调、管理查缉走私工作，依据海关法履行查缉走私职责。公安边防负责查缉边境沿海地区走私活动，海警负责查缉海上走私违法犯罪活动。",
+        level: "intermediate",
+        category: "法律法规"
+      },
+      {
+        id: 13,
+        text: "关于走私犯罪的刑事责任，下列说法正确的是：",
+        options: [
+          "走私犯罪最高可判处死刑",
+          "走私犯罪最高可判处无期徒刑",
+          "走私犯罪仅能判处罚金",
+          "走私犯罪仅能判处有期徒刑"
+        ],
+        correctAnswer: 1,
+        explanation: "根据我国刑法规定，走私犯罪根据情节严重程度不同，可判处有期徒刑、无期徒刑，并处罚金或者没收财产。其中，走私毒品等特别严重的走私犯罪最高可判处死刑，但普通货物走私最高可判处无期徒刑。",
+        level: "advanced",
+        category: "法律后果"
+      },
+      {
+        id: 14,
+        text: "下列哪种行为不属于违反海关监管规定的行为？",
+        options: [
+          "进出口货物的品名、税则号列、数量等申报不实",
+          "未经海关许可，擅自将海关监管货物在境内销售",
+          "正常申报并缴纳税款后，在境内销售合法进口的货物",
+          "违反国家进出口管理规定，进出口国家限制进出口的货物"
+        ],
+        correctAnswer: 2,
+        explanation: "正常申报并缴纳税款后在境内销售合法进口的货物属于合法行为。其他选项均属于违反海关监管规定的行为，将面临相应的行政处罚。",
+        level: "basic",
+        category: "走私行为"
+      },
+      {
+        id: 15,
+        text: "关于反走私综合治理，下列说法错误的是：",
+        options: [
+          "反走私工作实行打防结合、权责一致、统筹协调的原则",
+          "建立政府统一领导、部门各尽其责、群众积极参与的反走私工作机制",
+          "反走私工作仅由海关负责",
+          "地方各级人民政府领导本行政区域反走私工作"
+        ],
+        correctAnswer: 2,
+        explanation: "反走私工作是一项系统工程，需要各部门协同配合。根据《反走私工作条例》，反走私工作实行打防结合、权责一致、统筹协调的原则，建立政府统一领导、部门各尽其责、群众积极参与的反走私工作机制。",
+        level: "basic",
+        category: "法律法规"
+      },
+      {
+        id: 16,
+        text: "走私珍贵动物及其制品，情节特别严重的，可能面临的处罚是：",
+        options: [
+          "处五年以下有期徒刑，并处罚金",
+          "处五年以上十年以下有期徒刑，并处罚金",
+          "处十年以上有期徒刑，并处罚金或者没收财产",
+          "处无期徒刑或者死刑，并处没收财产"
+        ],
+        correctAnswer: 3,
+        explanation: "根据我国刑法规定，走私珍贵动物及其制品，情节特别严重的，处无期徒刑或者死刑，并处没收财产。这一规定体现了我国对珍贵动物保护的重视。",
+        level: "advanced",
+        category: "法律后果"
+      },
+      {
+        id: 17,
+        text: "关于海关行政处罚听证，下列说法正确的是：",
+        options: [
+          "所有海关行政处罚都必须举行听证",
+          "对公民处1万元以上罚款，当事人有要求举行听证的权利",
+          "当事人要求听证的，海关可以不组织听证",
+          "听证费用由当事人承担"
+        ],
+        correctAnswer: 1,
+        explanation: "根据《中华人民共和国海关法行政处罚实施条例》，海关作出暂停从事有关业务、撤销海关注册登记、禁止从事报关活动、对公民处1万元以上罚款、对法人或者其他组织处10万元以上罚款、没收有关货物、物品、走私运输工具等行政处罚决定之前，应当告知当事人有要求举行听证的权利；当事人要求听证的，海关应当组织听证。听证费用由海关承担。",
+        level: "intermediate",
+        category: "法律法规"
+      },
+      {
+        id: 18,
+        text: "下列哪种走私行为可能同时构成其他犯罪？",
+        options: [
+          "走私普通货物",
+          "走私珍贵动物",
+          "走私毒品",
+          "走私武器、弹药"
+        ],
+        correctAnswer: 2,
+        explanation: "走私毒品不仅违反海关法，还触犯了刑法中的走私毒品罪。此外，走私武器、弹药等行为也可能同时构成其他犯罪。走私毒品是我国法律严厉打击的犯罪行为之一。",
+        level: "advanced",
+        category: "法律后果"
+      },
+      {
+        id: 19,
+        text: "关于走私案件的管辖，下列说法正确的是：",
+        options: [
+          "所有走私案件都由海关管辖",
+          "走私犯罪案件由公安机关管辖",
+          "走私案件由海关缉私、公安、海警依据案件管辖分工和法定程序办理",
+          "走私案件由人民法院直接管辖"
+        ],
+        correctAnswer: 2,
+        explanation: "根据《反走私工作条例》，各行政机关查获的涉嫌走私行为依法应当给予行政处罚的，移送海关依法处理；涉嫌犯罪的，应当移送海关缉私、公安、海警依据案件管辖分工和法定程序办理。",
+        level: "intermediate",
+        category: "法律法规"
+      },
+      {
+        id: 20,
+        text: "反走私工作的基本原则是：",
+        options: [
+          "打防结合、权责一致、统筹协调",
+          "从重从快、严厉打击",
+          "教育为主、惩罚为辅",
+          "海关负责、其他部门配合"
+        ],
+        correctAnswer: 0,
+        explanation: "根据《反走私工作条例》，反走私工作按照打防结合、权责一致、统筹协调的原则，建立政府统一领导、部门各尽其责、群众积极参与的反走私工作机制。",
+        level: "basic",
+        category: "法律法规"
+      },
+      {
+        id: 21,
+        text: "下列哪项不属于走私行为的危害？",
+        options: [
+          "减少国家财政收入",
+          "不利于国家掌握经贸数据",
+          "促进国内产业发展",
+          "危害国家安全"
+        ],
+        correctAnswer: 2,
+        explanation: "走私行为的危害包括减少国家财政收入、不利于国家掌握经贸数据从而制定相应政策、危害国家安全（如有些生物病毒很容易随走私带进国内）、质量不保证等。走私行为不会促进国内产业发展，反而会对国内产业造成冲击。",
+        level: "basic",
+        category: "走私危害"
+      },
+      {
+        id: 22,
+        text: "关于走私犯罪的主观方面，下列说法正确的是：",
+        options: [
+          "走私犯罪只能由故意构成",
+          "走私犯罪可以由过失构成",
+          "走私犯罪既可以由故意构成，也可以由过失构成",
+          "走私犯罪不需要主观故意"
+        ],
+        correctAnswer: 0,
+        explanation: "走私犯罪在主观方面表现为故意，并且一般具有非法牟利的目的。过失不构成走私犯罪。这是因为走私行为本身具有逃避海关监管的故意性。",
+        level: "advanced",
+        category: "法律后果"
+      },
+      {
+        id: 23,
+        text: "下列哪种行为属于走私行为？",
+        options: [
+          "经过设立海关的地点，如实申报并缴纳税款",
+          "从未设立海关的地点运输国家限制进出境的货物，但已获得批准",
+          "经过设立海关的地点，以藏匿方式逃避海关监管",
+          "在合法商店购买的进口商品"
+        ],
+        correctAnswer: 2,
+        explanation: "根据《中华人民共和国海关法行政处罚实施条例》第七条，经过设立海关的地点，以藏匿、伪装、瞒报、伪报或者其他方式逃避海关监管，运输、携带、邮寄国家禁止或者限制进出境的货物、物品或者依法应当缴纳税款的货物、物品进出境的，属于走私行为。",
+        level: "basic",
+        category: "走私行为"
+      },
+      {
+        id: 24,
+        text: "关于海关扣留货物、物品、运输工具的规定，下列说法错误的是：",
+        options: [
+          "海关可以依法扣留有走私嫌疑的货物、物品、运输工具",
+          "海关扣留的货物、物品、运输工具，在人民法院判决或者海关行政处罚决定作出之前，不得处理",
+          "危险品或者鲜活、易腐、易烂、易失效、易变质等不宜长期保存的货物，经批准可以先行变卖",
+          "海关扣留货物不需要出具任何手续"
+        ],
+        correctAnswer: 3,
+        explanation: "海关依法扣留货物、物品、运输工具时，应当出具扣留凭证。根据《中华人民共和国海关法行政处罚实施条例》，海关依法扣留的货物、物品、运输工具，在人民法院判决或者海关行政处罚决定作出之前，不得处理。但危险品或者鲜活、易腐、易烂、易失效、易变质等不宜长期保存的货物，经批准可以先行变卖。",
+        level: "intermediate",
+        category: "法律法规"
+      },
+      {
+        id: 25,
+        text: "关于反走私宣传教育，下列说法正确的是：",
+        options: [
+          "反走私宣传教育是海关的职责，与其他部门无关",
+          "地方各级人民政府应当开展反走私宣传教育",
+          "反走私宣传教育只针对企业，不针对个人",
+          "反走私宣传教育没有实际意义"
+        ],
+        correctAnswer: 1,
+        explanation: "根据《反走私工作条例》，地方各级人民政府应当开展反走私宣传教育，加强对群众的教育引导。反走私宣传教育是一项全社会共同参与的工作，对于提高全民反走私意识具有重要意义。",
+        level: "basic",
+        category: "法律法规"
+      },
+      {
+        id: 26,
+        text: "走私淫秽物品，情节严重的，可能面临的处罚是：",
+        options: [
+          "处三年以下有期徒刑、拘役或者管制，并处罚金",
+          "处三年以上十年以下有期徒刑，并处罚金",
+          "处十年以上有期徒刑或者无期徒刑，并处罚金或者没收财产",
+          "仅处罚金"
+        ],
+        correctAnswer: 1,
+        explanation: "根据我国刑法规定，走私淫秽物品，情节严重的，处三年以上十年以下有期徒刑，并处罚金；情节特别严重的，处十年以上有期徒刑或者无期徒刑，并处罚金或者没收财产。",
+        level: "intermediate",
+        category: "法律后果"
+      },
+      {
+        id: 27,
+        text: "关于反走私工作中的奖励制度，下列说法正确的是：",
+        options: [
+          "对反走私工作中有突出贡献的单位和个人，应当给予表彰奖励",
+          "反走私工作中没有奖励制度",
+          "只有海关工作人员才能获得奖励",
+          "奖励只能是物质奖励"
+        ],
+        correctAnswer: 0,
+        explanation: "根据《反走私工作条例》，各级人民政府对反走私工作中有突出贡献的单位和个人，应当给予表彰奖励。对走私或者经营无合法来源证明的进口货物的行为，任何单位和个人有权举报。行政机关应对协助查获走私或者无合法来源证明的进口货物有功的举报人给予奖励。",
+        level: "basic",
+        category: "法律法规"
+      },
+      {
+        id: 28,
+        text: "下列哪种物品属于国家禁止进出口的货物？",
+        options: [
+          "化妆品",
+          "电子产品",
+          "来自疫区的动物产品",
+          "服装"
+        ],
+        correctAnswer: 2,
+        explanation: "根据相关规定，来自疫区的动物产品属于国家禁止进境物。其他选项如化妆品、电子产品、服装等属于普通货物，只要符合相关规定并依法申报，是可以正常进出口的。",
+        level: "basic",
+        category: "走私物品"
+      },
+      {
+        id: 29,
+        text: "关于走私案件的调查，下列说法错误的是：",
+        options: [
+          "海关可以询问当事人或者有关人员",
+          "海关可以查阅、复制与违法行为有关的合同、票据、账簿等资料",
+          "海关可以检查有违法嫌疑的货物、运输工具和经营场所",
+          "海关调查走私案件时，不需要当事人在场"
+        ],
+        correctAnswer: 3,
+        explanation: "根据《反走私工作条例》，海关检查有违法嫌疑的货物、运输工具和经营场所时，有关当事人应当到场；当事人未到场的，在有见证人的情况下，可以径行检查。这一规定旨在保障当事人的合法权益，确保调查程序的公正性。",
+        level: "intermediate",
+        category: "法律法规"
+      },
+      {
+        id: 30,
+        text: "反走私工作的主管机关是：",
+        options: [
+          "公安机关",
+          "海关",
+          "人民法院",
+          "人民检察院"
+        ],
+        correctAnswer: 1,
+        explanation: "根据《中华人民共和国海关法》，海关是国家的进出关境监督管理机关，依法独立行使职权，向海关总署负责。海关负责组织、协调、管理查缉走私工作，是反走私工作的主管机关。",
+        level: "basic",
+        category: "法律法规"
+      },
+      {
+        id: 31,
+        text: "下列哪种行为不属于按走私行为论处的情形？",
+        options: [
+          "明知是走私进口的货物，直接向走私人非法收购的",
+          "在内海、领海、界河、界湖，船舶及所载人员运输、收购、贩卖国家禁止或者限制进出境的货物，没有合法证明的",
+          "经过设立海关的地点，如实申报并缴纳税款",
+          "在内海、领海、界河、界湖，船舶及所载人员运输、收购、贩卖依法应当缴纳税款的货物，没有合法证明的"
+        ],
+        correctAnswer: 2,
+        explanation: "根据《中华人民共和国海关法行政处罚实施条例》第八条，经过设立海关的地点，如实申报并缴纳税款的行为是合法的，不属于按走私行为论处的情形。其他选项均属于按走私行为论处的情形。",
+        level: "intermediate",
+        category: "走私行为"
+      },
+      {
+        id: 32,
+        text: "关于走私犯罪的客体，下列说法正确的是：",
+        options: [
+          "走私犯罪的客体是单一客体",
+          "走私犯罪的客体是复杂客体",
+          "走私犯罪没有客体",
+          "走私犯罪的客体是个人利益"
+        ],
+        correctAnswer: 1,
+        explanation: "走私犯罪的客体是复杂客体，既侵犯了国家的对外贸易管理制度，又侵犯了国家的税收征管制度。不同类型的走私犯罪还可能侵犯其他客体，如国家的环境保护制度、文物保护制度等。",
+        level: "advanced",
+        category: "法律后果"
+      },
+      {
+        id: 33,
+        text: "下列哪种行为属于违反海关监管规定的行为？",
+        options: [
+          "进出口货物的品名、税则号列、数量等申报不实",
+          "经过设立海关的地点，以藏匿方式逃避海关监管",
+          "从未设立海关的地点运输国家禁止进出境的货物",
+          "明知是走私进口的货物，直接向走私人非法收购的"
+        ],
+        correctAnswer: 0,
+        explanation: "根据《中华人民共和国海关法行政处罚实施条例》，进出口货物的品名、税则号列、数量、规格、价格、贸易方式、原产地、启运地、运抵地、最终目的地或者其他应当申报的项目未申报或者申报不实的，属于违反海关监管规定的行为。其他选项属于走私行为。",
+        level: "intermediate",
+        category: "走私行为"
+      },
+      {
+        id: 34,
+        text: "关于海关行政处罚的执行，下列说法正确的是：",
+        options: [
+          "当事人对海关行政处罚决定不服的，可以不执行处罚决定",
+          "当事人逾期不履行行政处罚决定的，海关可以申请人民法院强制执行",
+          "海关行政处罚决定作出后，当事人可以随意变更",
+          "海关行政处罚决定不需要送达当事人"
+        ],
+        correctAnswer: 1,
+        explanation: "根据《中华人民共和国海关法行政处罚实施条例》，当事人逾期不履行行政处罚决定的，海关可以采取下列措施：(一)到期不缴纳罚款的，每日按罚款数额的3%加处罚款；(二)根据海关法规定，将扣留的货物、物品、运输工具变价抵缴，或者以当事人提供的担保抵缴；(三)申请人民法院强制执行。",
+        level: "intermediate",
+        category: "法律法规"
+      },
+      {
+        id: 35,
+        text: "反走私工作的目标是：",
+        options: [
+          "预防和惩治走私，规范反走私工作",
+          "增加海关税收",
+          "限制国际贸易",
+          "保护特定行业"
+        ],
+        correctAnswer: 0,
+        explanation: "根据《反走私工作条例》，反走私工作的立法目的是为了预防和惩治走私，规范反走私工作，维护进出口贸易秩序，保护市场公平竞争。",
+        level: "basic",
+        category: "法律法规"
+      },
+      {
+        id: 36,
+        text: "走私废物，情节严重的，可能面临的处罚是：",
+        options: [
+          "处五年以下有期徒刑，并处或者单处罚金",
+          "处五年以上有期徒刑，并处罚金",
+          "处十年以上有期徒刑，并处罚金或者没收财产",
+          "仅处罚金"
+        ],
+        correctAnswer: 1,
+        explanation: "根据我国刑法规定，走私废物，情节严重的，处五年以下有期徒刑，并处或者单处罚金；情节特别严重的，处五年以上有期徒刑，并处罚金。",
+        level: "intermediate",
+        category: "法律后果"
+      },
+      {
+        id: 37,
+        text: "关于反走私工作中的信息共享，下列说法正确的是：",
+        options: [
+          "各部门应当独立开展工作，不需要信息共享",
+          "沿海、沿边县级以上地方人民政府应当协调海关、公安等部门整合技术设备和信息资源，实现数据互联和信息共享",
+          "信息共享会泄露国家秘密",
+          "只有海关可以获取其他部门的信息"
+        ],
+        correctAnswer: 1,
+        explanation: "根据《反走私工作条例》，沿海、沿边县级以上地方人民政府应当在非设关地走私严重区域建设反走私电子监控等技术防范设施，协调海关、公安、公安边防、海警等行政机关整合技术设备和信息资源，实现数据互联和信息共享。",
+        level: "basic",
+        category: "法律法规"
+      },
+      {
+        id: 38,
+        text: "下列哪种物品不属于走私普通货物、物品罪的犯罪对象？",
+        options: [
+          "服装",
+          "电子产品",
+          "黄金及其制品",
+          "淫秽物品"
+        ],
+        correctAnswer: 3,
+        explanation: "淫秽物品属于走私淫秽物品罪的犯罪对象，而不是走私普通货物、物品罪的犯罪对象。走私普通货物、物品罪的犯罪对象是除武器、弹药、核材料、假币、国家禁止出口的文物、黄金、白银和其他贵重金属、国家禁止进出口的珍贵动物及其制品、珍稀植物及其制品、淫秽物品以外的其他货物、物品。",
+        level: "advanced",
+        category: "走私物品"
+      },
+      {
+        id: 39,
+        text: "关于反走私工作中的举报奖励，下列说法错误的是：",
+        options: [
+          "对协助查获走私有功的举报人给予奖励",
+          "举报奖励只能是物质奖励",
+          "举报人的信息会被严格保密",
+          "任何单位和个人都有权举报走私行为"
+        ],
+        correctAnswer: 1,
+        explanation: "根据《反走私工作条例》，对协助查获走私或者无合法来源证明的进口货物有功的举报人给予奖励。举报奖励可以是物质奖励，也可以是精神奖励。举报人的信息会被严格保密，以保护举报人的安全。",
+        level: "basic",
+        category: "举报途径"
+      },
+      {
+        id: 40,
+        text: "反走私工作的领导机制是：",
+        options: [
+          "国务院领导全国反走私工作",
+          "海关总署领导全国反走私工作",
+          "公安部领导全国反走私工作",
+          "最高人民法院领导全国反走私工作"
+        ],
+        correctAnswer: 0,
+        explanation: "根据《反走私工作条例》，国务院领导全国反走私工作，指定专门机构负责组织、指导、协调、监督、检查全国反走私工作。地方各级人民政府领导本行政区域反走私工作，确定专门机构组织、指导、协调、监督、检查反走私工作。",
+        level: "basic",
+        category: "法律法规"
+      },
+      {
+        id: 41,
+        text: "下列哪种行为属于走私行为？",
+        options: [
+          "使用伪造、变造的手册、单证、印章、账册、电子数据或者以其他方式逃避海关监管，擅自将海关监管货物、物品、进境的境外运输工具，在境内销售的",
+          "经过设立海关的地点，如实申报并缴纳税款",
+          "在合法商店购买的进口商品",
+          "通过正规海淘平台购买的商品"
+        ],
+        correctAnswer: 0,
+        explanation: "根据《中华人民共和国海关法行政处罚实施条例》第七条，使用伪造、变造的手册、单证、印章、账册、电子数据或者以其他方式逃避海关监管，擅自将海关监管货物、物品、进境的境外运输工具，在境内销售的，属于走私行为。",
+        level: "basic",
+        category: "走私行为"
+      },
+      {
+        id: 42,
+        text: "关于走私犯罪的主体，下列说法正确的是：",
+        options: [
+          "走私犯罪的主体只能是自然人",
+          "走私犯罪的主体只能是单位",
+          "走私犯罪的主体既可以是自然人，也可以是单位",
+          "走私犯罪没有主体"
+        ],
+        correctAnswer: 2,
+        explanation: "走私犯罪的主体既可以是自然人，也可以是单位。根据我国刑法规定，单位犯走私罪的，对单位判处罚金，并对其直接负责的主管人员和其他直接责任人员，依照相应的规定处罚。",
+        level: "intermediate",
+        category: "法律后果"
+      },
+      {
+        id: 43,
+        text: "下列哪种行为不属于违反海关监管规定的行为？",
+        options: [
+          "违反国家进出口管理规定，进出口国家禁止进出口的货物",
+          "违反国家进出口管理规定，进出口国家限制进出口的货物",
+          "进出口货物的品名、税则号列、数量等申报不实",
+          "正常申报并缴纳税款后，在境内销售合法进口的货物"
+        ],
+        correctAnswer: 3,
+        explanation: "正常申报并缴纳税款后在境内销售合法进口的货物属于合法行为。其他选项均属于违反海关监管规定的行为，将面临相应的行政处罚。",
+        level: "basic",
+        category: "走私行为"
+      },
+      {
+        id: 44,
+        text: "关于反走私工作中的应急处置，下列说法正确的是：",
+        options: [
+          "地方各级人民政府不需要建立反走私应急处理机制",
+          "沿海、沿边县级以上地方人民政府应当建立反走私应急处理机制",
+          "只有海关需要建立反走私应急处理机制",
+          "反走私应急处理机制没有实际意义"
+        ],
+        correctAnswer: 1,
+        explanation: "根据《反走私工作条例》，沿海、沿边县级以上地方人民政府应当建立反走私应急处理机制，制定本行政区域的反走私应急预案，并报上一级人民政府备案。这一规定旨在提高应对走私突发事件的能力。",
+        level: "basic",
+        category: "法律法规"
+      },
+      {
+        id: 45,
+        text: "走私文物，情节特别严重的，可能面临的处罚是：",
+        options: [
+          "处五年以下有期徒刑，并处罚金",
+          "处五年以上十年以下有期徒刑，并处罚金",
+          "处十年以上有期徒刑或者无期徒刑，并处罚金或者没收财产",
+          "处无期徒刑或者死刑，并处没收财产"
+        ],
+        correctAnswer: 3,
+        explanation: "根据我国刑法规定，走私文物，情节特别严重的，处无期徒刑或者死刑，并处没收财产。这一规定体现了我国对文物保护的重视。",
+        level: "advanced",
+        category: "法律后果"
+      },
+      {
+        id: 46,
+        text: "关于反走私工作中的基层治理，下列说法正确的是：",
+        options: [
+          "基层组织不需要参与反走私工作",
+          "沿海、沿边乡(镇)人民政府应当建立反走私综合治理联防机制",
+          "反走私工作与村民委员会、居民委员会无关",
+          "基层组织参与反走私工作会泄露国家秘密"
+        ],
+        correctAnswer: 1,
+        explanation: "根据《反走私工作条例》，沿海、沿边乡(镇)人民政府应当建立反走私综合治理联防机制，发挥村民委员会、居民委员会等基层组织作用，及时向反走私综合治理机构、具有反走私职能的行政机关反馈信息。",
+        level: "basic",
+        category: "法律法规"
+      },
+      {
+        id: 47,
+        text: "下列哪种物品属于国家限制进出口的货物？",
+        options: [
+          "来自疫区的动物产品",
+          "伪造的货币",
+          "黄金及其制品",
+          "危害国家安全的物品"
+        ],
+        correctAnswer: 2,
+        explanation: "黄金及其制品属于国家限制进出口的货物，需要办理《黄金及其制品进出口准许证》。其他选项均属于国家禁止进出口的货物。",
+        level: "intermediate",
+        category: "走私物品"
+      },
+      {
+        id: 48,
+        text: "关于反走私工作中的经费保障，下列说法正确的是：",
+        options: [
+          "反走私工作不需要经费保障",
+          "县级以上地方人民政府应当将反走私综合治理工作经费列入年度财政预算",
+          "反走私工作经费由海关总署统一保障",
+          "反走私工作经费由个人捐款解决"
+        ],
+        correctAnswer: 1,
+        explanation: "根据《反走私工作条例》，县级以上地方人民政府应当将反走私综合治理工作纳入本级国民经济和社会发展规划，将反走私综合治理工作经费列入年度财政预算。这一规定为反走私工作提供了必要的经费保障。",
+        level: "basic",
+        category: "法律法规"
+      },
+      {
+        id: 49,
+        text: "走私核材料，可能面临的处罚是：",
+        options: [
+          "处三年以下有期徒刑或者拘役",
+          "处三年以上十年以下有期徒刑",
+          "处十年以上有期徒刑或者无期徒刑",
+          "处无期徒刑或者死刑，并处没收财产"
+        ],
+        correctAnswer: 3,
+        explanation: "根据我国刑法规定，走私核材料的，处七年以上有期徒刑，并处罚金或者没收财产；情节特别严重的，处无期徒刑或者死刑，并处没收财产；情节较轻的，处三年以上七年以下有期徒刑，并处罚金。",
+        level: "advanced",
+        category: "法律后果"
+      },
+      {
+        id: 50,
+        text: "关于反走私工作中的考评监督，下列说法正确的是：",
+        options: [
+          "上级人民政府对下级人民政府反走私综合治理工作进行考评",
+          "反走私工作不需要考评监督",
+          "考评结果不纳入各级人民政府社会治安综合治理的年度考核",
+          "只有海关需要接受考评监督"
+        ],
+        correctAnswer: 0,
+        explanation: "根据《反走私工作条例》，县级以上地方人民政府实行反走私综合治理责任制。上级人民政府对下级人民政府反走私综合治理工作进行考评，考评结果纳入各级人民政府社会治安综合治理的年度考核。",
+        level: "basic",
+        category: "法律法规"
+      }
+    ];
+
+    // 游戏数据
+    const gameData = {
+      currentScreen: 'welcome',
+      user: {
+        nickname: '',
+        score: 0,
+        correctCount: 0,
+        incorrectCount: 0,
+        streakCount: 0,
+        maxStreak: 0,
+        accuracy: 0,
+        beatPercentage: 0,
+        title: '反走私萌新'
+      },
+      currentQuestion: 0,
+      questions: [],
+      timeLeft: 30,
+      timerInterval: null,
+      selectedOption: -1,
+      isAnswered: false,
+      soundEnabled: true,
+      musicEnabled: true,
+      history: [],
+      rankings: {
+        total: [],
+        today: []
+      }
+    };
+
+    // DOM 元素
+    const screens = {
+      welcome: document.getElementById('welcome-screen'),
+      nickname: document.getElementById('nickname-screen'),
+      quiz: document.getElementById('quiz-screen'),
+      result: document.getElementById('result-screen'),
+      ranking: document.getElementById('ranking-screen'),
+      knowledge: document.getElementById('knowledge-screen'),
+      settings: document.getElementById('settings-screen')
+    };
+
+    const modals = {
+      share: document.getElementById('share-modal'),
+      history: document.getElementById('history-modal'),
+      about: document.getElementById('about-modal'),
+      clearData: document.getElementById('clear-data-modal')
+    };
+
+    // 音效
+    const sounds = {
+      correct: new Audio('https://assets.mixkit.co/sfx/preview/mixkit-correct-answer-tone-2870.mp3'),
+      incorrect: new Audio('https://assets.mixkit.co/sfx/preview/mixkit-wrong-answer-fail-notification-946.mp3'),
+      button: new Audio('https://assets.mixkit.co/sfx/preview/mixkit-select-click-1109.mp3'),
+      timer: new Audio('https://assets.mixkit.co/sfx/preview/mixkit-alarm-digital-clock-beep-989.mp3'),
+      background: new Audio('https://assets.mixkit.co/sfx/preview/mixkit-game-show-quiz-background-music-269.mp3')
+    };
+
+    // 初始化游戏
+    function initGame() {
+      loadData();
+      setupEventListeners();
+      updateRankingTabs();
+      updateSettings();
+    }
+
+    // 加载本地数据
+    function loadData() {
+      // 加载用户数据
+      const savedUser = localStorage.getItem('antiSmugglingUser');
+      if (savedUser) {
+        gameData.user = JSON.parse(savedUser);
+      }
+
+      // 加载历史记录
+      const savedHistory = localStorage.getItem('antiSmugglingHistory');
+      if (savedHistory) {
+        gameData.history = JSON.parse(savedHistory);
+      }
+
+      // 加载排行榜数据
+      const savedRankings = localStorage.getItem('antiSmugglingRankings');
+      if (savedRankings) {
+        gameData.rankings = JSON.parse(savedRankings);
+      } else {
+        // 初始化排行榜数据
+        gameData.rankings = {
+          total: [
+            { nickname: '海关卫士', score: 180, date: new Date().toISOString() },
+            { nickname: '缉私先锋', score: 160, date: new Date().toISOString() },
+            { nickname: '反走私达人', score: 150, date: new Date().toISOString() },
+            { nickname: '国门守护者', score: 130, date: new Date().toISOString() },
+            { nickname: '走私克星', score: 120, date: new Date().toISOString() }
+          ],
+          today: [
+            { nickname: '今日之星', score: 140, date: new Date().toISOString() },
+            { nickname: '走私猎手', score: 130, date: new Date().toISOString() },
+            { nickname: '边境卫士', score: 120, date: new Date().toISOString() },
+            { nickname: '海关新人', score: 100, date: new Date().toISOString() },
+            { nickname: '反走私爱好者', score: 90, date: new Date().toISOString() }
+          ]
+        };
+        saveRankings();
+      }
+
+      // 加载设置
+      const savedSettings = localStorage.getItem('antiSmugglingSettings');
+      if (savedSettings) {
+        const settings = JSON.parse(savedSettings);
+        gameData.soundEnabled = settings.soundEnabled !== undefined ? settings.soundEnabled : true;
+        gameData.musicEnabled = settings.musicEnabled !== undefined ? settings.musicEnabled : true;
+      }
+    }
+
+    // 保存用户数据
+    function saveUser() {
+      localStorage.setItem('antiSmugglingUser', JSON.stringify(gameData.user));
+    }
+
+    // 保存历史记录
+    function saveHistory() {
+      gameData.history.unshift({
+        score: gameData.user.score,
+        correctCount: gameData.user.correctCount,
+        incorrectCount: gameData.user.incorrectCount,
+        accuracy: gameData.user.accuracy,
+        date: new Date().toISOString()
+      });
+
+      // 只保留最近的10条记录
+      if (gameData.history.length > 10) {
+        gameData.history = gameData.history.slice(0, 10);
+      }
+
+      localStorage.setItem('antiSmugglingHistory', JSON.stringify(gameData.history));
+    }
+
+    // 保存排行榜数据
+    function saveRankings() {
+      localStorage.setItem('antiSmugglingRankings', JSON.stringify(gameData.rankings));
+    }
+
+    // 保存设置
+    function saveSettings() {
+      const settings = {
+        soundEnabled: gameData.soundEnabled,
+        musicEnabled: gameData.musicEnabled
+      };
+      localStorage.setItem('antiSmugglingSettings', JSON.stringify(settings));
+    }
+
+    // 设置事件监听器
+    function setupEventListeners() {
+      // 欢迎界面
+      document.getElementById('start-btn').addEventListener('click', startGame);
+
+      // 昵称界面
+      document.getElementById('cancel-nickname').addEventListener('click', () => showScreen('welcome'));
+      document.getElementById('confirm-nickname').addEventListener('click', confirmNickname);
+      document.getElementById('nickname').addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') {
+          confirmNickname();
+        }
+      });
+
+      // 答题界面
+      document.getElementById('next-question').addEventListener('click', nextQuestion);
+
+      // 结果界面
+      document.getElementById('share-result').addEventListener('click', shareResult);
+      document.getElementById('view-ranking').addEventListener('click', () => showScreen('ranking'));
+      document.getElementById('play-again').addEventListener('click', startGame);
+
+      // 排行榜界面
+      document.getElementById('close-ranking').addEventListener('click', () => showScreen('welcome'));
+      document.querySelectorAll('.ranking-tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+          document.querySelectorAll('.ranking-tab').forEach(t => {
+            t.classList.remove('text-primary', 'border-b-2', 'border-primary');
+            t.classList.add('text-neutral');
+          });
+          tab.classList.remove('text-neutral');
+          tab.classList.add('text-primary', 'border-b-2', 'border-primary');
+          updateRankingTabs();
+        });
+      });
+
+      // 知识拓展区
+      document.getElementById('close-knowledge').addEventListener('click', () => showScreen('welcome'));
+
+      // 设置界面
+      document.getElementById('close-settings').addEventListener('click', () => showScreen('welcome'));
+      document.getElementById('sound-effect-toggle').addEventListener('change', toggleSound);
+      document.getElementById('music-toggle').addEventListener('change', toggleMusic);
+      document.getElementById('view-history').addEventListener('click', viewHistory);
+      document.getElementById('clear-data').addEventListener('click', () => {
+        playSound('button');
+        modals.clearData.classList.remove('hidden');
+      });
+      document.getElementById('view-about').addEventListener('click', () => {
+        playSound('button');
+        modals.about.classList.remove('hidden');
+      });
+
+      // 底部导航
+      document.getElementById('home-btn').addEventListener('click', () => showScreen('welcome'));
+      document.getElementById('knowledge-btn').addEventListener('click', () => showScreen('knowledge'));
+      document.getElementById('ranking-btn').addEventListener('click', () => showScreen('ranking'));
+      document.getElementById('profile-btn').addEventListener('click', () => {
+        playSound('button');
+        modals.about.classList.remove('hidden');
+      });
+
+      // 音效开关
+      document.getElementById('sound-toggle').addEventListener('click', () => {
+        gameData.soundEnabled = !gameData.soundEnabled;
+        updateSettings();
+        saveSettings();
+      });
+
+      // 设置按钮
+      document.getElementById('settings-btn').addEventListener('click', () => showScreen('settings'));
+
+      // 分享弹窗
+      document.getElementById('close-share').addEventListener('click', () => {
+        playSound('button');
+        modals.share.classList.add('hidden');
+      });
+
+      // 历史记录弹窗
+      document.getElementById('close-history').addEventListener('click', () => {
+        playSound('button');
+        modals.history.classList.add('hidden');
+      });
+      document.getElementById('export-history').addEventListener('click', exportHistory);
+
+      // 关于弹窗
+      document.getElementById('close-about').addEventListener('click', () => {
+        playSound('button');
+        modals.about.classList.add('hidden');
+      });
+      document.getElementById('view-knowledge').addEventListener('click', () => {
+        playSound('button');
+        modals.about.classList.add('hidden');
+        showScreen('knowledge');
+      });
+
+      // 清除数据弹窗
+      document.getElementById('cancel-clear-data').addEventListener('click', () => {
+        playSound('button');
+        modals.clearData.classList.add('hidden');
+      });
+      document.getElementById('confirm-clear-data').addEventListener('click', clearData);
+    }
+
+    // 显示指定界面
+    function showScreen(screenId) {
+      playSound('button');
+      
+      // 隐藏所有界面
+      Object.values(screens).forEach(screen => {
+        screen.classList.add('hidden');
+      });
+      
+      // 显示指定界面
+      screens[screenId].classList.remove('hidden');
+      gameData.currentScreen = screenId;
+      
+      // 如果是排行榜界面，更新排行榜
+      if (screenId === 'ranking') {
+        updateRankings();
+      }
+      
+      // 如果是知识拓展区，滚动到顶部
+      if (screenId === 'knowledge') {
+        const knowledgeContent = document.querySelector('#knowledge-screen .p-4');
+        knowledgeContent.scrollTop = 0;
+      }
+      
+      // 如果是设置界面，更新设置
+      if (screenId === 'settings') {
+        updateSettings();
+      }
+    }
+
+    // 开始游戏
+    function startGame() {
+      playSound('button');
+      
+      // 如果没有昵称，显示昵称输入界面
+      if (!gameData.user.nickname) {
+        showScreen('nickname');
+        return;
+      }
+      
+      // 重置游戏数据
+      gameData.user.score = 0;
+      gameData.user.correctCount = 0;
+      gameData.user.incorrectCount = 0;
+      gameData.user.streakCount = 0;
+      gameData.user.maxStreak = 0;
+      gameData.currentQuestion = 0;
+      
+      // 随机选择10道题目
+      gameData.questions = getRandomQuestions(10);
+      
+      // 显示答题界面
+      showScreen('quiz');
+      
+      // 加载第一题
+      loadQuestion();
+    }
+
+    // 确认昵称
+    function confirmNickname() {
+      const nicknameInput = document.getElementById('nickname');
+      const nickname = nicknameInput.value.trim();
+      
+      if (nickname) {
+        gameData.user.nickname = nickname;
+        saveUser();
+        startGame();
+      } else {
+        nicknameInput.classList.add('border-secondary');
+        nicknameInput.classList.add('animate-shake');
+        setTimeout(() => {
+          nicknameInput.classList.remove('animate-shake');
+        }, 500);
+      }
+    }
+
+    // 获取随机题目
+    function getRandomQuestions(count) {
+      // 创建题库的副本
+      const shuffled = [...questionBank];
+      
+      // 洗牌算法
+      for (let i = shuffled.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+      }
+      
+      // 返回前count道题目
+      return shuffled.slice(0, count);
+    }
+
+    // 加载题目
+    function loadQuestion() {
+      if (gameData.currentQuestion >= gameData.questions.length) {
+        endGame();
+        return;
+      }
+      
+      const question = gameData.questions[gameData.currentQuestion];
+      const questionText = document.getElementById('question-text');
+      const optionsContainer = document.getElementById('options-container');
+      const currentQuestionElement = document.getElementById('current-question');
+      const currentScoreElement = document.getElementById('current-score');
+      const questionLevelElement = document.getElementById('question-level');
+      const timerElement = document.getElementById('question-timer');
+      const timerProgressElement = document.getElementById('timer-progress');
+      const explanationContainer = document.getElementById('explanation-container');
+      const nextQuestionButton = document.getElementById('next-question');
+      
+      // 重置状态
+      gameData.timeLeft = 30;
+      gameData.selectedOption = -1;
+      gameData.isAnswered = false;
+      
+      // 更新题目信息
+      questionText.textContent = question.text;
+      currentQuestionElement.textContent = gameData.currentQuestion + 1;
+      currentScoreElement.textContent = gameData.user.score;
+      
+      // 设置题目难度
+      if (question.level === 'basic') {
+        questionLevelElement.textContent = '基础题';
+        questionLevelElement.className = 'badge badge-primary';
+      } else if (question.level === 'intermediate') {
+        questionLevelElement.textContent = '中等题';
+        questionLevelElement.className = 'badge badge-warning';
+      } else {
+        questionLevelElement.textContent = '难题';
+        questionLevelElement.className = 'badge badge-secondary';
+      }
+      
+      // 更新计时器
+      timerElement.textContent = '30秒';
+      timerProgressElement.style.width = '100%';
+      
+      // 隐藏解析和下一题按钮
+      explanationContainer.classList.add('hidden');
+      nextQuestionButton.classList.add('hidden');
+      
+      // 清空选项容器
+      optionsContainer.innerHTML = '';
+      
+      // 添加选项
+      question.options.forEach((option, index) => {
+        const optionButton = document.createElement('button');
+        optionButton.className = 'option-btn';
+        optionButton.innerHTML = `
+          <div class="flex items-center">
+            <div class="w-6 h-6 flex items-center justify-center rounded-full border-2 border-neutral mr-3">
+              <span class="option-letter">${String.fromCharCode(65 + index)}</span>
+            </div>
+            <span>${option}</span>
+          </div>
+        `;
+        
+        optionButton.addEventListener('click', () => selectOption(index));
+        optionsContainer.appendChild(optionButton);
+      });
+      
+      // 启动计时器
+      startTimer();
+    }
+
+    // 启动计时器
+    function startTimer() {
+      // 清除之前的计时器
+      if (gameData.timerInterval) {
+        clearInterval(gameData.timerInterval);
+      }
+      
+      // 设置新的计时器
+      gameData.timerInterval = setInterval(() => {
+        gameData.timeLeft--;
+        
+        // 更新计时器显示
+        const timerElement = document.getElementById('timer-element');
+        const timerProgressElement = document.getElementById('timer-progress');
+        const questionTimerElement = document.getElementById('question-timer');
+        
+        questionTimerElement.textContent = `${gameData.timeLeft}秒`;
+        timerProgressElement.style.width = `${(gameData.timeLeft / 30) * 100}%`;
+        
+        // 如果时间到，自动选择错误
+        if (gameData.timeLeft <= 0) {
+          clearInterval(gameData.timerInterval);
+          playSound('timer');
+          checkAnswer(-1);
+        }
+        
+        // 如果时间少于5秒，改变颜色
+        if (gameData.timeLeft <= 5) {
+          timerProgressElement.classList.remove('bg-primary');
+          timerProgressElement.classList.add('bg-secondary');
+          questionTimerElement.classList.add('text-secondary');
+        } else {
+          timerProgressElement.classList.remove('bg-secondary');
+          timerProgressElement.classList.add('bg-primary');
+          questionTimerElement.classList.remove('text-secondary');
+        }
+      }, 1000);
+    }
+
+    // 选择选项
+    function selectOption(index) {
+      if (gameData.isAnswered) return;
+      
+      playSound('button');
+      
+      // 记录选择的选项
+      gameData.selectedOption = index;
+      
+      // 清除计时器
+      clearInterval(gameData.timerInterval);
+      
+      // 检查答案
+      checkAnswer(index);
+    }
+
+    // 检查答案
+    function checkAnswer(selectedIndex) {
+      gameData.isAnswered = true;
+      
+      const question = gameData.questions[gameData.currentQuestion];
+      const options = document.querySelectorAll('.option-btn');
+      const explanationContainer = document.getElementById('explanation-container');
+      const explanationText = document.getElementById('explanation-text');
+      const nextQuestionButton = document.getElementById('next-question');
+      
+      // 禁用所有选项
+      options.forEach(option => {
+        option.disabled = true;
+      });
+      
+      // 显示正确答案和错误答案
+      if (selectedIndex === question.correctAnswer) {
+        // 答对了
+        options[selectedIndex].classList.add('correct');
+        playSound('correct');
+        
+        // 更新分数和统计
+        const points = question.level === 'basic' ? 10 : (question.level === 'intermediate' ? 15 : 20);
+        gameData.user.score += points;
+        gameData.user.correctCount++;
+        gameData.user.streakCount++;
+        
+        // 检查连击加成
+        if (gameData.user.streakCount >= 3) {
+          gameData.user.score += 5;
+          showToast(`连击加成！+5分`);
+        }
+        
+        // 更新最高连击
+        if (gameData.user.streakCount > gameData.user.maxStreak) {
+          gameData.user.maxStreak = gameData.user.streakCount;
+        }
+        
+        // 更新分数显示
+        document.getElementById('current-score').textContent = gameData.user.score;
+      } else {
+        // 答错了
+        if (selectedIndex !== -1) {
+          options[selectedIndex].classList.add('incorrect');
+        }
+        options[question.correctAnswer].classList.add('correct');
+        playSound('incorrect');
+        
+        // 更新统计
+        gameData.user.incorrectCount++;
+        gameData.user.streakCount = 0;
+      }
+      
+      // 显示解析
+      explanationText.textContent = question.explanation;
+      explanationContainer.classList.remove('hidden');
+      
+      // 显示下一题按钮
+      nextQuestionButton.classList.remove('hidden');
+    }
+
+    // 下一题
+    function nextQuestion() {
+      playSound('button');
+      gameData.currentQuestion++;
+      loadQuestion();
+    }
+
+    // 结束游戏
+    function endGame() {
+      // 清除计时器
+      if (gameData.timerInterval) {
+        clearInterval(gameData.timerInterval);
+      }
+      
+      // 计算正确率
+      const totalQuestions = gameData.user.correctCount + gameData.user.incorrectCount;
+      gameData.user.accuracy = totalQuestions > 0 ? Math.round((gameData.user.correctCount / totalQuestions) * 100) : 0;
+      
+      // 计算击败百分比
+      const allScores = [...gameData.rankings.total.map(r => r.score), ...gameData.rankings.today.map(r => r.score)];
+      const higherScores = allScores.filter(score => score > gameData.user.score).length;
+      gameData.user.beatPercentage = allScores.length > 0 ? Math.round(((allScores.length - higherScores) / allScores.length) * 100) : 0;
+      
+      // 确定称号
+      if (gameData.user.score >= 180) {
+        gameData.user.title = '缉私英雄';
+      } else if (gameData.user.score >= 150) {
+        gameData.user.title = '反走私专家';
+      } else if (gameData.user.score >= 120) {
+        gameData.user.title = '护关小卫士';
+      } else if (gameData.user.score >= 90) {
+        gameData.user.title = '反走私达人';
+      } else {
+        gameData.user.title = '反走私萌新';
+      }
+      
+      // 更新结果界面
+      document.getElementById('final-score').textContent = gameData.user.score;
+      document.getElementById('correct-count').textContent = gameData.user.correctCount;
+      document.getElementById('accuracy').textContent = `${gameData.user.accuracy}%`;
+      document.getElementById('streak-count').textContent = gameData.user.maxStreak;
+      document.getElementById('beat-percentage').textContent = `${gameData.user.beatPercentage}%`;
+      document.getElementById('user-title').textContent = gameData.user.title;
+      
+      // 更新分享弹窗
+      document.getElementById('share-score').textContent = gameData.user.score;
+      
+      // 保存用户数据
+      saveUser();
+      
+      // 保存历史记录
+      saveHistory();
+      
+      // 更新排行榜
+      updateRankings();
+      
+      // 显示结果界面
+      showScreen('result');
+    }
+
+    // 更新排行榜
+    function updateRankings() {
+      // 添加当前用户到排行榜
+      if (gameData.user.nickname && gameData.user.score > 0) {
+        // 添加到总榜
+        gameData.rankings.total.push({
+          nickname: gameData.user.nickname,
+          score: gameData.user.score,
+          date: new Date().toISOString()
+        });
+        
+        // 添加到今日榜
+        gameData.rankings.today.push({
+          nickname: gameData.user.nickname,
+          score: gameData.user.score,
+          date: new Date().toISOString()
+        });
+        
+        // 排序并去重
+        gameData.rankings.total = sortAndDeduplicate(gameData.rankings.total);
+        gameData.rankings.today = sortAndDeduplicate(gameData.rankings.today);
+        
+        // 只保留前10名
+        gameData.rankings.total = gameData.rankings.total.slice(0, 10);
+        gameData.rankings.today = gameData.rankings.today.slice(0, 10);
+        
+        // 保存排行榜
+        saveRankings();
+      }
+      
+      // 更新排行榜显示
+      updateRankingList('total-ranking', gameData.rankings.total);
+      updateRankingList('today-ranking', gameData.rankings.today);
+      
+      // 更新最终排名
+      const totalRank = gameData.rankings.total.findIndex(r => r.nickname === gameData.user.nickname && r.score === gameData.user.score) + 1;
+      document.getElementById('final-rank').textContent = totalRank > 0 ? totalRank : '--';
+    }
+
+    // 排序并去重排行榜
+    function sortAndDeduplicate(ranking) {
+      // 按分数降序排序
+      const sorted = [...ranking].sort((a, b) => b.score - a.score);
+      
+      // 去重，保留分数最高的记录
+      const unique = [];
+      const seen = new Set();
+      
+      for (const item of sorted) {
+        if (!seen.has(item.nickname)) {
+          seen.add(item.nickname);
+          unique.push(item);
+        }
+      }
+      
+      return unique;
+    }
+
+    // 更新排行榜列表
+    function updateRankingList(elementId, ranking) {
+      const container = document.getElementById(elementId);
+      container.innerHTML = '';
+      
+      if (ranking.length === 0) {
+        container.innerHTML = `
+          <div class="text-center text-neutral py-8">
+            暂无排名数据
+          </div>
+        `;
+        return;
+      }
+      
+      ranking.forEach((item, index) => {
+        const isCurrentUser = item.nickname === gameData.user.nickname;
+        const isTop3 = index < 3;
+        
+        const rankItem = document.createElement('div');
+        rankItem.className = `rank-item ${isTop3 ? 'top-3' : ''} ${isCurrentUser ? 'current-user' : ''}`;
+        
+        rankItem.innerHTML = `
+          <div class="flex items-center">
+            <div class="w-6 h-6 flex items-center justify-center rounded-full ${isTop3 ? 'bg-white text-primary' : 'bg-gray-100 text-neutral-dark'} font-bold mr-3">
+              ${index + 1}
+            </div>
+            <div>
+              <div class="font-medium ${isTop3 ? 'text-white' : 'text-neutral-dark'}">${item.nickname}</div>
+              <div class="text-xs ${isTop3 ? 'text-white/80' : 'text-neutral'}">${formatDate(item.date)}</div>
+            </div>
+          </div>
+          <div class="font-bold ${isTop3 ? 'text-white' : 'text-primary'}">${item.score}</div>
+        `;
+        
+        container.appendChild(rankItem);
+      });
+    }
+
+    // 更新排行榜标签页
+    function updateRankingTabs() {
+      const activeTab = document.querySelector('.ranking-tab.text-primary');
+      const tabId = activeTab.dataset.tab;
+      
+      document.querySelectorAll('.ranking-content').forEach(content => {
+        content.classList.add('hidden');
+      });
+      
+      document.getElementById(`${tabId}-ranking`).classList.remove('hidden');
+    }
+
+    // 分享结果
+    function shareResult() {
+      playSound('button');
+      modals.share.classList.remove('hidden');
+    }
+
+    // 查看历史记录
+    function viewHistory() {
+      playSound('button');
+      
+      const historyList = document.getElementById('history-list');
+      historyList.innerHTML = '';
+      
+      if (gameData.history.length === 0) {
+        historyList.innerHTML = `
+          <div class="text-center text-neutral py-8">
+            暂无历史记录
+          </div>
+        `;
+      } else {
+        gameData.history.forEach((record, index) => {
+          const historyItem = document.createElement('div');
+          historyItem.className = 'p-3 border-b border-gray-100';
+          
+          historyItem.innerHTML = `
+            <div class="flex justify-between items-center mb-2">
+              <div class="font-medium text-neutral-dark">第${index + 1}次挑战</div>
+              <div class="text-sm text-neutral">${formatDate(record.date)}</div>
+            </div>
+            <div class="grid grid-cols-3 gap-2 text-center">
+              <div>
+                <div class="text-lg font-bold text-primary">${record.score}</div>
+                <div class="text-xs text-neutral">得分</div>
+              </div>
+              <div>
+                <div class="text-lg font-bold text-primary">${record.correctCount}/${record.correctCount + record.incorrectCount}</div>
+                <div class="text-xs text-neutral">答对题数</div>
+              </div>
+              <div>
+                <div class="text-lg font-bold text-primary">${record.accuracy}%</div>
+                <div class="text-xs text-neutral">正确率</div>
+              </div>
+            </div>
+          `;
+          
+          historyList.appendChild(historyItem);
+        });
+      }
+      
+      modals.history.classList.remove('hidden');
+    }
+
+    // 导出历史记录
+    function exportHistory() {
+      playSound('button');
+      
+      if (gameData.history.length === 0) {
+        showToast('暂无历史记录可导出');
+        return;
+      }
+      
+      // 创建CSV内容
+      let csvContent = "日期,得分,答对题数,总题数,正确率\n";
+      
+      gameData.history.forEach(record => {
+        const totalQuestions = record.correctCount + record.incorrectCount;
+        csvContent += `${formatDate(record.date)},${record.score},${record.correctCount},${totalQuestions},${record.accuracy}%\n`;
+      });
+      
+      // 创建Blob对象
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      
+      // 创建下载链接
+      const link = document.createElement('a');
+      const url = URL.createObjectURL(blob);
+      
+      link.setAttribute('href', url);
+      link.setAttribute('download', `反走私知识挑战历史记录_${formatDate(new Date())}.csv`);
+      link.style.visibility = 'hidden';
+      
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      
+      showToast('历史记录已导出');
+    }
+
+    // 清除数据
+    function clearData() {
+      playSound('button');
+      
+      // 清除本地存储
+      localStorage.removeItem('antiSmugglingUser');
+      localStorage.removeItem('antiSmugglingHistory');
+      localStorage.removeItem('antiSmugglingRankings');
+      
+      // 重置游戏数据
+      gameData.user = {
+        nickname: '',
+        score: 0,
+        correctCount: 0,
+        incorrectCount: 0,
+        streakCount: 0,
+        maxStreak: 0,
+        accuracy: 0,
+        beatPercentage: 0,
+        title: '反走私萌新'
+      };
+      
+      gameData.history = [];
+      gameData.rankings = {
+        total: [],
+        today: []
+      };
+      
+      // 关闭弹窗
+      modals.clearData.classList.add('hidden');
+      
+      // 显示欢迎界面
+      showScreen('welcome');
+      
+      // 显示提示
+      showToast('数据已清除');
+    }
+
+    // 更新设置
+    function updateSettings() {
+      document.getElementById('sound-effect-toggle').checked = gameData.soundEnabled;
+      document.getElementById('music-toggle').checked = gameData.musicEnabled;
+      
+      // 更新音效图标
+      const soundIcon = document.querySelector('#sound-toggle i');
+      if (gameData.soundEnabled) {
+        soundIcon.className = 'fa fa-volume-up text-neutral';
+      } else {
+        soundIcon.className = 'fa fa-volume-off text-neutral';
+      }
+      
+      // 更新背景音乐
+      if (gameData.musicEnabled) {
+        sounds.background.loop = true;
+        sounds.background.volume = 0.3;
+        sounds.background.play().catch(e => console.log('背景音乐播放失败:', e));
+      } else {
+        sounds.background.pause();
+      }
+    }
+
+    // 切换音效
+    function toggleSound() {
+      gameData.soundEnabled = !gameData.soundEnabled;
+      updateSettings();
+      saveSettings();
+    }
+
+    // 切换音乐
+    function toggleMusic() {
+      gameData.musicEnabled = !gameData.musicEnabled;
+      updateSettings();
+      saveSettings();
+    }
+
+    // 播放音效
+    function playSound(soundId) {
+      if (!gameData.soundEnabled) return;
+      
+      const sound = sounds[soundId];
+      if (sound) {
+        sound.currentTime = 0;
+        sound.play().catch(e => console.log('音效播放失败:', e));
+      }
+    }
+
+    // 显示提示
+    function showToast(message) {
+      // 创建提示元素
+      const toast = document.createElement('div');
+      toast.className = 'fixed bottom-20 left-1/2 transform -translate-x-1/2 bg-neutral-dark text-white px-4 py-2 rounded-lg shadow-lg z-50 animate-fade-in';
+      toast.textContent = message;
+      
+      // 添加到页面
+      document.body.appendChild(toast);
+      
+      // 3秒后移除
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'transition-opacity', 'duration-500');
+        setTimeout(() => {
+          document.body.removeChild(toast);
+        }, 500);
+      }, 3000);
+    }
+
+    // 格式化日期
+    function formatDate(dateString) {
+      const date = new Date(dateString);
+      return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')} ${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
+    }
+
+    // 初始化游戏
+    window.addEventListener('DOMContentLoaded', initGame);
+  </script>
+
+
+</body></html>
